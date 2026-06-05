@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Capolavoro — A.S. 2025/2026</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ── VARIABILI ─────────────────────────────────────────── */
+    :root {
+      --bg:       #050505;
+      --bg2:      #0c0c0c;
+      --fg:       #f5f5f5;
+      --muted:    rgba(245,245,245,0.48);
+      --accent:   #bfff00;
+      --ag-dim:   rgba(191,255,0,0.10);
+      --ag-glow:  rgba(191,255,0,0.22);
+      --ag-line:  rgba(191,255,0,0.18);
+      --mono:     'JetBrains Mono', monospace;
+      --sans:     'Montserrat', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* grana sottile */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.022; pointer-events: none; z-index: 1;
+    }
+
+    /* ── CURSORE ───────────────────────────────────────────── */
+    #cursore {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: screen;
+      transform: translate(-50%,-50%);
+      transition: width .2s ease, height .2s ease, opacity .2s;
+      box-shadow: 0 0 14px var(--accent), 0 0 32px var(--ag-glow);
+    }
+    #cursore.grande { width: 40px; height: 40px; opacity: .55; }
+
+    /* ── CANVAS PARTICELLE ─────────────────────────────────── */
+    #canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ── NAVIGAZIONE ───────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 3rem;
+      backdrop-filter: blur(18px);
+      background: rgba(5,5,5,0.82);
+      border-bottom: 1px solid var(--ag-line);
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: .7rem;
+      letter-spacing: .24em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    nav ul { list-style: none; display: flex; gap: 2.8rem; }
+    nav a {
+      font-family: var(--mono);
+      font-size: .65rem;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0;
+      height: 1px; width: 0;
+      background: var(--accent);
+      transition: width .3s cubic-bezier(.4,0,.2,1);
+    }
+    nav a:hover, nav a.attivo { color: var(--accent); }
+    nav a:hover::after, nav a.attivo::after { width: 100%; }
+
+    /* ── LAYOUT BASE ───────────────────────────────────────── */
+    section { position: relative; z-index: 10; }
+    .inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 9rem 3rem 6rem;
+    }
+
+    /* etichetta sezione */
+    .etichetta {
+      font-family: var(--mono);
+      font-size: .62rem; letter-spacing: .32em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 2rem;
+      display: flex; align-items: center; gap: .8rem;
+    }
+    .etichetta::before {
+      content: '';
+      display: inline-block;
+      width: 28px; height: 1px;
+      background: var(--accent);
+    }
+
+    /* ── HOME ──────────────────────────────────────────────── */
+    #home { min-height: 100vh; display: flex; align-items: center; }
+
+    .hero-titolo {
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -.03em;
+      margin-bottom: 2rem;
+    }
+    .hero-titolo .verde {
+      background: linear-gradient(90deg, var(--accent), #e0ff80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px var(--ag-glow));
+    }
+    .hero-titolo .fantasma {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(191,255,0,0.22);
+    }
+
+    .hero-p {
+      max-width: 580px;
+      font-size: .98rem; line-height: 1.85;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+    .hero-p strong { color: var(--fg); font-weight: 700; }
+    .hero-p em { color: var(--accent); font-style: normal; }
+
+    .pillola {
+      display: inline-flex; align-items: center; gap: .55rem;
+      font-family: var(--mono);
+      font-size: .65rem; letter-spacing: .18em;
+      border: 1px solid rgba(191,255,0,.38);
+      color: var(--accent);
+      padding: .45rem 1.2rem;
+      border-radius: 999px;
+      background: var(--ag-dim);
+      text-transform: uppercase;
+    }
+    .pulsante { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.6s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.25;transform:scale(.65)} }
+
+    .statistiche {
+      display: flex; flex-wrap: wrap; gap: 2.8rem;
+      margin-top: 3.5rem; padding-top: 2.5rem;
+      border-top: 1px solid var(--ag-line);
+    }
+    .stat-num {
+      font-size: 2.8rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--accent), #e0ff80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: .58rem; letter-spacing: .2em;
+      color: rgba(245,245,245,.3);
+      text-transform: uppercase; margin-top: .3rem;
+    }
+
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(130px); pointer-events: none;
+    }
+    .orb1 { width:600px;height:600px; background:radial-gradient(circle,rgba(191,255,0,.07),transparent 65%); top:-80px;left:-150px; }
+    .orb2 { width:450px;height:450px; background:radial-gradient(circle,rgba(191,255,0,.05),transparent 65%); bottom:0;right:-100px; }
+    .orb3 { width:400px;height:400px; background:radial-gradient(circle,rgba(191,255,0,.06),transparent 65%); top:30%;right:5%; }
+
+    /* ── TICKER ────────────────────────────────────────────── */
+    .ticker-wrap {
+      width: 100%; overflow: hidden;
+      border-top: 1px solid var(--ag-line);
+      border-bottom: 1px solid var(--ag-line);
+      padding: .7rem 0;
+      position: relative; z-index: 10;
+    }
+    .ticker-track { display: flex; white-space: nowrap; animation: scorre 30s linear infinite; }
+    .ti {
+      font-family: var(--mono);
+      font-size: .62rem; letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(191,255,0,.42);
+      padding: 0 2.5rem;
+    }
+    .ti b { color: rgba(191,255,0,.75); font-weight: 400; }
+    @keyframes scorre { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── SEZIONE SIVIGLIA ──────────────────────────────────── */
+    #siviglia { border-top: 1px solid rgba(191,255,0,.08); }
+
+    .titolo-sezione {
+      font-size: clamp(1.8rem, 3.5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -.025em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .titolo-sezione .verde {
+      background: linear-gradient(90deg, var(--accent), #e0ff80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .griglia-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-top: 4rem;
+    }
+    .griglia-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3.5rem;
+    }
+
+    /* etichetta colonna */
+    .col-etich {
+      font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .9rem;
+      display: flex; align-items: center; gap: .55rem;
+    }
+    .col-etich::before { content:''; width:14px; height:1px; background:var(--accent); }
+
+    .col-titolo { font-size: 1.4rem; font-weight: 700; margin-bottom: .8rem; letter-spacing: -.01em; }
+    .col-corpo {
+      font-size: .9rem; line-height: 1.85;
+      color: var(--muted);
+    }
+    .col-corpo strong { color: var(--fg); font-weight: 700; }
+    .col-corpo em { color: var(--accent); font-style: normal; }
+
+    /* chips tecnologie */
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+    .chip {
+      font-family: var(--mono);
+      font-size: .58rem; letter-spacing: .12em;
+      border: 1px solid rgba(191,255,0,.3);
+      color: var(--accent);
+      padding: .25rem .7rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* diagramma architettura */
+    .diagramma {
+      border: 1px solid rgba(191,255,0,.2);
+      border-radius: 12px;
+      background: #080808;
+      padding: 1.8rem;
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 2;
+      position: relative; overflow: hidden;
+    }
+    .diagramma::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .d-label { color: rgba(245,245,245,.28); font-size: .58rem; letter-spacing: .2em; margin-bottom: .6rem; }
+    .d-modulo {
+      display: inline-block;
+      border: 1px solid rgba(191,255,0,.28);
+      border-radius: 5px;
+      padding: .1rem .55rem;
+      background: var(--ag-dim);
+      color: var(--accent);
+    }
+    .d-dim { color: rgba(245,245,245,.25); }
+
+    /* timeline */
+    .timeline { position: relative; padding-left: 1.6rem; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--accent), rgba(191,255,0,.1), transparent);
+    }
+    .tl-riga {
+      position: relative; margin-bottom: 1.8rem; padding-left: .5rem;
+    }
+    .tl-riga::before {
+      content: '';
+      position: absolute; left: -1.6rem; top: .3rem;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      background: var(--bg);
+      box-shadow: 0 0 7px var(--accent);
+      transform: translateX(-3.5px);
+    }
+    .tl-tag {
+      font-family: var(--mono);
+      font-size: .58rem; letter-spacing: .2em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: .2rem;
+    }
+    .tl-testo { font-size: .85rem; line-height: 1.7; color: var(--muted); }
+    .tl-testo strong { color: var(--fg); }
+
+    /* card città */
+    .card-citta {
+      border: 1px solid rgba(191,255,0,.14);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg2);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .card-citta:hover { transform: translateY(-4px); box-shadow: 0 20px 45px rgba(191,255,0,.08); }
+    .card-arte {
+      height: 100px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0a0a0a, rgba(191,255,0,.06));
+      border-bottom: 1px solid rgba(191,255,0,.1);
+    }
+    .card-body { padding: 1.2rem 1.4rem; }
+    .card-nome { font-size: .9rem; font-weight: 700; margin-bottom: .35rem; }
+    .card-desc { font-size: .75rem; line-height: 1.65; color: var(--muted); }
+
+    /* barre progresso */
+    .barra-riga { margin-bottom: .9rem; }
+    .barra-head {
+      display: flex; justify-content: space-between;
+      font-family: var(--mono);
+      font-size: .62rem; letter-spacing: .1em;
+      color: var(--muted); margin-bottom: .35rem;
+    }
+    .barra-track {
+      height: 3px; border-radius: 2px;
+      background: rgba(191,255,0,.1);
+      overflow: hidden;
+    }
+    .barra-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, rgba(191,255,0,.5), var(--accent));
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 1.2s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── SEZIONE PYTHON ────────────────────────────────────── */
+    #python { border-top: 1px solid rgba(191,255,0,.08); }
+
+    /* finestra codice */
+    .finestra-codice {
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(191,255,0,.18);
+      background: #060606;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 50px rgba(191,255,0,.04);
+    }
+    .barra-codice {
+      display: flex; align-items: center; gap: .42rem;
+      padding: .7rem 1.1rem;
+      background: #0d0d0d;
+      border-bottom: 1px solid rgba(191,255,0,.08);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-r{background:#ff5f57} .dot-y{background:#febc2e} .dot-v{background:#2dca56}
+    .nome-file { margin-left: auto; font-family: var(--mono); font-size: .58rem; color: rgba(245,245,245,.22); }
+    .corpo-codice {
+      padding: 1.3rem 1.7rem;
+      font-family: var(--mono); font-size: .72rem; line-height: 2;
+      overflow-x: auto;
+    }
+    .ck  { color: #d97bff; }
+    .cf  { color: #7dd3fc; }
+    .cs  { color: #fcd34d; }
+    .cc  { color: rgba(245,245,245,.28); }
+    .cn  { color: #fdba74; }
+    .cg  { color: #86efac; }
+    .cm  { color: var(--accent); }
+
+    /* badge AI */
+    .badge-ai {
+      display: inline-flex; align-items: center; gap: .45rem;
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .14em;
+      background: rgba(191,255,0,.08);
+      border: 1px solid rgba(191,255,0,.22);
+      color: var(--accent);
+      padding: .35rem .9rem; border-radius: 6px;
+      margin-top: 1.1rem;
+    }
+
+    /* ruoli gioco */
+    .card-ruolo {
+      border: 1px solid rgba(191,255,0,.12);
+      border-radius: 10px;
+      padding: 1.1rem 1.3rem;
+      background: rgba(191,255,0,.02);
+    }
+    .ruolo-nome { font-size: .85rem; font-weight: 700; margin-bottom: .3rem; }
+    .ruolo-desc { font-size: .72rem; line-height: 1.65; color: var(--muted); }
+    .ruolo-tag {
+      display: inline-block; margin-top: .45rem;
+      font-family: var(--mono); font-size: .52rem; letter-spacing: .14em;
+      border: 1px solid; border-radius: 3px; padding: .12rem .45rem;
+    }
+    .tag-lupo  { border-color: #ff4d6d; color: #ff4d6d; }
+    .tag-vil   { border-color: var(--accent); color: var(--accent); }
+    .tag-spec  { border-color: #7dd3fc; color: #7dd3fc; }
+
+    /* divisore neon */
+    .neon-div {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: .18; position: relative; z-index: 10;
+    }
+
+    /* ── FOOTER ────────────────────────────────────────────── */
+    footer {
+      position: relative; z-index: 10;
+      padding: 4.5rem 3rem;
+      text-align: center;
+      border-top: 1px solid rgba(191,255,0,.1);
+    }
+    .footer-grande {
+      font-size: clamp(2rem, 5.5vw, 5.5rem);
+      font-weight: 900; letter-spacing: -.03em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(191,255,0,.16);
+    }
+    .footer-piccolo {
+      font-family: var(--mono);
+      font-size: .6rem; letter-spacing: .25em;
+      color: rgba(245,245,245,.18);
+      margin-top: .9rem;
+      text-transform: uppercase;
+    }
+
+    /* responsive */
+    @media(max-width:900px) {
+      .griglia-2, .griglia-3 { grid-template-columns: 1fr; }
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1.2rem; }
+      .inner { padding: 7rem 1.5rem 4rem; }
+    }
+
+    /* ── STAMPA / PDF ──────────────────────────────────────── */
+    @media print {
+      @page { margin: 1cm 1.2cm; size: A4; }
+
+      html, body {
+        background: #050505 !important;
+        color: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        margin: 0 !important; padding: 0 !important;
+        width: 100% !important;
+        font-size: 8pt !important;
+      }
+
+      /* nasconde inutili */
+      #cursore, #canvas, .ticker-wrap, .orb,
+      body::after, .neon-div, nav, .footer-grande { display: none !important; }
+
+      /* NESSUN page-break forzato — flusso continuo */
+      section, footer {
+        page-break-before: auto !important;
+        break-before: auto !important;
+      }
+
+      /* evita spezzature interne solo dove necessario */
+      .card-citta, .card-ruolo, .diagramma,
+      .finestra-codice, .tl-riga, .barra-riga {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      /* layout */
+      .inner { padding: .8rem 1rem .6rem !important; max-width: 100% !important; }
+      section { margin-bottom: 0 !important; border: none !important; }
+
+      /* HOME */
+      #home { min-height: unset !important; display: block !important; }
+      .hero-titolo { font-size: 1.5rem !important; line-height: 1.1 !important; margin-bottom: .5rem !important; }
+      .hero-p { font-size: .72rem !important; line-height: 1.55 !important; margin-bottom: .6rem !important; max-width: 100% !important; }
+      .pillola { font-size: .58rem !important; padding: .25rem .7rem !important; margin-bottom: .4rem !important; }
+      .statistiche { margin-top: .8rem !important; padding-top: .7rem !important; gap: 1.2rem !important; flex-wrap: nowrap !important; }
+      .stat-num { font-size: 1.3rem !important; }
+      .stat-label { font-size: .48rem !important; }
+      .etichetta { font-size: .52rem !important; margin-bottom: .6rem !important; }
+
+      /* griglie */
+      .griglia-2 { gap: .9rem !important; margin-top: .9rem !important; }
+      .griglia-3 { gap: .7rem !important; margin-top: .8rem !important; }
+
+      /* testi */
+      .titolo-sezione { font-size: 1.2rem !important; margin-bottom: .35rem !important; line-height: 1.1 !important; }
+      .col-titolo { font-size: .82rem !important; margin-bottom: .3rem !important; }
+      .col-corpo  { font-size: .7rem !important; line-height: 1.52 !important; }
+      .col-etich  { font-size: .5rem !important; margin-bottom: .5rem !important; }
+      .chips      { margin-top: .6rem !important; gap: .3rem !important; }
+      .chip       { font-size: .48rem !important; padding: .12rem .4rem !important; }
+
+      /* siviglia */
+      #siv-grid1, #siv-grid2 { margin-top: .8rem !important; }
+      .card-arte  { height: 50px !important; }
+      .card-body  { padding: .6rem .75rem !important; }
+      .card-nome  { font-size: .72rem !important; margin-bottom: .15rem !important; }
+      .card-desc  { font-size: .62rem !important; line-height: 1.45 !important; }
+      .tl-riga    { margin-bottom: .6rem !important; }
+      .tl-tag     { font-size: .5rem !important; }
+      .tl-testo   { font-size: .65rem !important; line-height: 1.48 !important; }
+      .diagramma  { padding: .8rem !important; font-size: .58rem !important; line-height: 1.7 !important; }
+      .barra-fill { transform: scaleX(1) !important; }
+      .barra-riga { margin-bottom: .4rem !important; }
+      .barra-head { font-size: .52rem !important; }
+
+      /* python */
+      #py-grid1 { margin-top: .8rem !important; }
+      #py-ruoli { margin-top: .7rem !important; }
+      #py-grid2 { margin-top: .8rem !important; }
+      .finestra-codice { box-shadow: none !important; }
+      .corpo-codice { padding: .6rem .9rem !important; font-size: .56rem !important; line-height: 1.58 !important; }
+      .card-ruolo { padding: .65rem .8rem !important; }
+      .ruolo-nome { font-size: .7rem !important; margin-bottom: .15rem !important; }
+      .ruolo-desc { font-size: .61rem !important; line-height: 1.45 !important; }
+      .badge-ai   { font-size: .52rem !important; padding: .2rem .6rem !important; margin-top: .6rem !important; }
+
+      /* footer */
+      footer { padding: .6rem 1rem !important; text-align: left !important; }
+      .footer-piccolo { font-size: .52rem !important; margin-top: .2rem !important; }
+    }
+
+    /* helper animazione */
+    .m-wrap { overflow: hidden; display: block; }
+    .m-inner { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- CURSORE PERSONALIZZATO -->
+<div id="cursore"></div>
+<!-- CANVAS PARTICELLE -->
+<canvas id="canvas"></canvas>
+
+<!-- ── NAVIGAZIONE ─────────────────────────────────────────── -->
+<nav id="nav">
+  <span class="nav-logo">Luca Abinanti &mdash; 2S INF1</span>
+  <ul>
+    <li><a href="#home"     class="nav-link">Inizio</a></li>
+    <li><a href="#siviglia" class="nav-link">Siviglia</a></li>
+    <li><a href="#python"   class="nav-link">Python</a></li>
+  </ul>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════
+     SEZIONE 1 — HOME
+     ════════════════════════════════════════════════════════════ -->
+<section id="home">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="inner" style="position:relative;width:100%;">
+
+    <p class="etichetta">Luca Abinanti &mdash; Classe 2S INF1 &mdash; A.S. 2025/2026</p>
+
+    <h1 class="hero-titolo" id="hh">
+      <span class="m-wrap"><span class="m-inner">Costruire.</span></span>
+      <span class="m-wrap"><span class="m-inner">Imparare.</span></span>
+      <span class="m-wrap"><span class="m-inner verde">Evolvere.</span></span>
+    </h1>
+
+    <p class="hero-p" id="hp">
+      Benvenuti nel mio Capolavoro: un viaggio digitale che unisce
+      <strong>formazione accademica</strong> ed <strong>esperienza professionale internazionale</strong>.
+      Dalla logica di gioco di <em>Lupus in Tabula</em> alla gestione strutturata dei dati
+      in azienda a Siviglia &mdash; ecco come ho costruito le mie competenze di sviluppatore.
+    </p>
+
+    <div class="pillola" id="hpill">
+      <span class="pulsante"></span>
+      PCTO Internazionale &nbsp;&#10022;&nbsp; Sviluppo Python
+    </div>
+
+    <!-- STATISTICHE -->
+    <div class="statistiche" id="hstats">
+      <div>
+        <div class="stat-num contatore" data-t="21">0</div>
+        <div class="stat-label">Giorni a Siviglia</div>
+      </div>
+      <div>
+        <div class="stat-num contatore" data-t="5">0</div>
+        <div class="stat-label">Lezioni di Spagnolo</div>
+      </div>
+      <div>
+        <div class="stat-num contatore" data-t="3">0</div>
+        <div class="stat-label">Città Visitate</div>
+      </div>
+      <div>
+        <div class="stat-num contatore" data-t="6">0</div>
+        <div class="stat-label">Lezioni STEM</div>
+      </div>
+      <div>
+        <div class="stat-num" style="font-size:1.7rem;line-height:1.25;">MySQL<br>
+          <span style="font-size:1rem;color:var(--muted);">+ Eclipse IDE</span>
+        </div>
+        <div class="stat-label">Stack Tecnico</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TICKER ─────────────────────────────────────────────────── -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ti">Database MySQL <b>&#10022;</b></span>
+    <span class="ti">Eclipse IDE <b>&#10022;</b></span>
+    <span class="ti">Python 3 <b>&#10022;</b></span>
+    <span class="ti">Lupus in Tabula <b>&#10022;</b></span>
+    <span class="ti">PCTO Siviglia <b>&#10022;</b></span>
+    <span class="ti">Córdoba <b>&#10022;</b></span>
+    <span class="ti">Quartiere di Triana <b>&#10022;</b></span>
+    <span class="ti">Piazza di Spagna <b>&#10022;</b></span>
+    <span class="ti">Modulo STEM <b>&#10022;</b></span>
+    <span class="ti">Scuola Carlos V <b>&#10022;</b></span>
+    <span class="ti">Interfaccia AI <b>&#10022;</b></span>
+    <span class="ti">A.S. 2025/2026 <b>&#10022;</b></span>
+    <!-- duplicato per loop continuo -->
+    <span class="ti">Database MySQL <b>&#10022;</b></span>
+    <span class="ti">Eclipse IDE <b>&#10022;</b></span>
+    <span class="ti">Python 3 <b>&#10022;</b></span>
+    <span class="ti">Lupus in Tabula <b>&#10022;</b></span>
+    <span class="ti">PCTO Siviglia <b>&#10022;</b></span>
+    <span class="ti">Córdoba <b>&#10022;</b></span>
+    <span class="ti">Quartiere di Triana <b>&#10022;</b></span>
+    <span class="ti">Piazza di Spagna <b>&#10022;</b></span>
+    <span class="ti">Modulo STEM <b>&#10022;</b></span>
+    <span class="ti">Scuola Carlos V <b>&#10022;</b></span>
+    <span class="ti">Interfaccia AI <b>&#10022;</b></span>
+    <span class="ti">A.S. 2025/2026 <b>&#10022;</b></span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SEZIONE 2 — PCTO SIVIGLIA
+     ════════════════════════════════════════════════════════════ -->
+<section id="siviglia">
+  <div class="orb orb3"></div>
+  <div class="inner">
+
+    <p class="etichetta">02 &mdash; PCTO Internazionale</p>
+    <h2 class="titolo-sezione" id="siv-t">
+      <span class="m-wrap"><span class="m-inner">Esperienza Professionale a</span></span>
+      <span class="m-wrap"><span class="m-inner verde">Siviglia, Spagna.</span></span>
+    </h2>
+
+    <p class="col-corpo" style="max-width:760px;margin-top:1.4rem;font-size:.97rem;">
+      Un PCTO di <strong>21 giorni</strong> a Siviglia, ospitato da una famiglia locale e coordinato
+      dalla scuola <em>Carlos V</em>. L'esperienza si è articolata su tre assi paralleli:
+      <strong>sviluppo software professionale</strong>, <strong>formazione linguistica e scientifica</strong>,
+      e <strong>scoperta culturale</strong> della Penisola Iberica.
+    </p>
+
+    <!-- BLOCCO 1: TECNICO + DIAGRAMMA -->
+    <div class="griglia-2" id="siv-grid1">
+      <div>
+        <p class="col-etich">Attività Tecnica</p>
+        <h3 class="col-titolo">Database MySQL &amp; Eclipse IDE</h3>
+        <p class="col-corpo">
+          Il cuore del percorso lavorativo ha riguardato la <strong>progettazione e lo sviluppo
+          di un database relazionale</strong> in <em>MySQL</em>. Dall'analisi dei requisiti alla
+          creazione delle tabelle, dalle relazioni tra entità alla stesura delle query,
+          ogni fase è stata affrontata con metodo professionale.<br><br>
+          L'ambiente di sviluppo adottato è stato <strong>Eclipse IDE</strong>: strumento industriale
+          utilizzato per gestire la scrittura del codice, la grafica dei pannelli d'interfaccia
+          e i collegamenti tra front-end e back-end. L'attività si è svolta in sede aziendale
+          ogni mattina, con crescente autonomia operativa.
+        </p>
+        <div class="chips" style="margin-top:1.3rem;">
+          <span class="chip">MySQL</span>
+          <span class="chip">Eclipse IDE</span>
+          <span class="chip">Database Design</span>
+          <span class="chip">Query SQL</span>
+          <span class="chip">JDBC</span>
+        </div>
+      </div>
+
+      <div>
+        <!-- Diagramma architettura -->
+        <div class="diagramma">
+          <div class="d-label">ARCHITETTURA DEL PROGETTO</div>
+          <div><span class="d-dim">┌─</span> <span class="d-modulo">Eclipse IDE</span> <span class="d-dim">────────────────────┐</span></div>
+          <div><span class="d-dim">│</span> &nbsp;<span class="d-dim">├──</span> <span class="d-modulo">Interfaccia Grafica</span> &nbsp;<span class="d-dim">(pannelli / form)</span></div>
+          <div><span class="d-dim">│</span> &nbsp;<span class="d-dim">├──</span> <span class="d-modulo">Logica Applicativa</span> &nbsp;&nbsp;<span class="d-dim">(Java)</span></div>
+          <div><span class="d-dim">│</span> &nbsp;<span class="d-dim">└──</span> <span class="d-modulo">Connettore DB</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-dim">(JDBC)</span></div>
+          <div><span class="d-dim">└────────────── ↓ ──────────────┘</span></div>
+          <div style="margin-top:.3rem;"><span class="d-dim">┌─</span> <span class="d-modulo" style="border-color:rgba(86,235,86,.3);background:rgba(86,235,86,.05);color:#86efac;">MySQL Server</span> <span class="d-dim">───────────────────┐</span></div>
+          <div><span class="d-dim">│</span> &nbsp;<span class="d-dim">├──</span> <span class="d-modulo" style="border-color:rgba(86,235,86,.25);color:#86efac;">Tabelle Relazionali</span></div>
+          <div><span class="d-dim">│</span> &nbsp;<span class="d-dim">└──</span> <span class="d-modulo" style="border-color:rgba(86,235,86,.25);color:#86efac;">Query &amp; Stored Proc.</span></div>
+          <div><span class="d-dim">└───────────────────────────────────┘</span></div>
+        </div>
+
+        <!-- barre competenze -->
+        <div style="margin-top:1.8rem;">
+          <div class="barra-riga">
+            <div class="barra-head"><span>Progettazione Database</span><span>90%</span></div>
+            <div class="barra-track"><div class="barra-fill" data-w="0.90"></div></div>
+          </div>
+          <div class="barra-riga">
+            <div class="barra-head"><span>Scrittura Query SQL</span><span>85%</span></div>
+            <div class="barra-track"><div class="barra-fill" data-w="0.85"></div></div>
+          </div>
+          <div class="barra-riga">
+            <div class="barra-head"><span>Eclipse / Java GUI</span><span>75%</span></div>
+            <div class="barra-track"><div class="barra-fill" data-w="0.75"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCCO 2: FORMAZIONE LINGUISTICA + STEM -->
+    <div class="griglia-2" id="siv-grid2" style="margin-top:5rem;">
+      <div>
+        <p class="col-etich">Formazione Linguistica</p>
+        <h3 class="col-titolo">Corso di Lingua Spagnola</h3>
+        <div class="timeline">
+          <div class="tl-riga">
+            <div class="tl-tag">Settimana 1 — Giorni 7‑11</div>
+            <div class="tl-testo">Cinque lezioni di spagnolo presso la <strong>scuola Carlos V</strong>, con focus su grammatica di base, vocabolario tecnico e conversazione quotidiana.</div>
+          </div>
+          <div class="tl-riga">
+            <div class="tl-tag">Settimana 2 — Giorni 14‑19</div>
+            <div class="tl-testo">Sei lezioni del <strong>modulo STEM in spagnolo</strong>: composizione chimica dell'acqua, analisi del DNA con esperimento pratico (iniziato giovedì, completato venerdì), e consolidamento degli argomenti scientifici trattati.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p class="col-etich">Modulo STEM Avanzato</p>
+        <h3 class="col-titolo">Scienze Integrate in Lingua</h3>
+        <p class="col-corpo">
+          Il modulo STEM, condotto interamente in spagnolo, ha trattato due macro-argomenti
+          scientifici con approccio sperimentale:<br><br>
+          &bull; <strong>Composizione dell'acqua</strong> — analisi delle proprietà fisico-chimiche
+          e delle molecole H₂O con discussione guidata.<br><br>
+          &bull; <strong>Il DNA</strong> — struttura, funzioni e <em>estrazione pratica</em>:
+          un esperimento condotto in laboratorio nell'arco di due sessioni, dalla preparazione
+          del campione all'osservazione del risultato.
+        </p>
+        <div style="margin-top:1rem;">
+          <span class="chip" style="border-color:rgba(125,211,252,.3);color:#7dd3fc;">H₂O — Chimica</span>
+          <span class="chip" style="border-color:rgba(125,211,252,.3);color:#7dd3fc;">DNA — Biologia</span>
+          <span class="chip" style="border-color:rgba(125,211,252,.3);color:#7dd3fc;">Esperimento Pratico</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCCO 3: CULTURA E CITTÀ -->
+    <div style="margin-top:5rem;">
+      <p class="col-etich">Scoperta Culturale</p>
+      <h3 class="col-titolo">Tre Città, Un'Esperienza</h3>
+      <p class="col-corpo" style="max-width:680px;margin-bottom:2.5rem;">
+        Parallelamente all'attività professionale, il soggiorno ha offerto un'immersione
+        nella storia e nella cultura della Spagna meridionale.
+      </p>
+      <div class="griglia-3" id="siv-citta">
+
+        <!-- Siviglia -->
+        <div class="card-citta">
+          <div class="card-arte">
+            <!-- SVG Plaza de España stilizzata -->
+            <svg width="80" height="60" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 50 Q40 10 70 50" stroke="rgba(191,255,0,0.5)" stroke-width="1.5" fill="none"/>
+              <rect x="15" y="38" width="50" height="12" rx="2" stroke="rgba(191,255,0,0.3)" stroke-width="1" fill="rgba(191,255,0,0.04)"/>
+              <circle cx="40" cy="28" r="5" stroke="rgba(191,255,0,0.4)" stroke-width="1" fill="none"/>
+              <line x1="25" y1="50" x2="25" y2="30" stroke="rgba(191,255,0,0.25)" stroke-width="1"/>
+              <line x1="55" y1="50" x2="55" y2="30" stroke="rgba(191,255,0,0.25)" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-nome">Siviglia</div>
+            <div class="card-desc">
+              Città ospitante del PCTO. Visite al <strong>quartiere di Triana</strong>, cuore flamenco della città,
+              e alla celebre <strong>Piazza di Spagna</strong>, capolavoro architettonico del 1929.
+              Esplorazione autonoma del centro storico nei weekend.
+            </div>
+          </div>
+        </div>
+
+        <!-- Córdoba -->
+        <div class="card-citta">
+          <div class="card-arte">
+            <!-- SVG Mezquita stilizzata -->
+            <svg width="80" height="60" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="30" width="64" height="20" rx="2" stroke="rgba(191,255,0,0.3)" stroke-width="1" fill="rgba(191,255,0,0.03)"/>
+              <path d="M20 30 Q26 14 32 30" stroke="rgba(191,255,0,0.5)" stroke-width="1.5" fill="none"/>
+              <path d="M34 30 Q40 14 46 30" stroke="rgba(191,255,0,0.5)" stroke-width="1.5" fill="none"/>
+              <path d="M48 30 Q54 14 60 30" stroke="rgba(191,255,0,0.5)" stroke-width="1.5" fill="none"/>
+              <line x1="8" y1="30" x2="72" y2="30" stroke="rgba(191,255,0,0.2)" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-nome">Córdoba</div>
+            <div class="card-desc">
+              Gita culturale nel dodicesimo giorno. Visita guidata alla
+              <strong>Grande Moschea-Cattedrale di Córdoba</strong> (Mezquita), patrimonio UNESCO:
+              approfondimento del suo straordinario passato islamico e cristiano.
+            </div>
+          </div>
+        </div>
+
+        <!-- España -->
+        <div class="card-citta">
+          <div class="card-arte">
+            <!-- SVG bandiera stilizzata -->
+            <svg width="80" height="60" viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="15" y="18" width="50" height="24" rx="3" fill="rgba(191,255,0,0.04)" stroke="rgba(191,255,0,0.2)" stroke-width="1"/>
+              <rect x="15" y="18" width="50" height="7" fill="rgba(191,255,0,0.08)"/>
+              <rect x="15" y="35" width="50" height="7" fill="rgba(191,255,0,0.08)"/>
+              <circle cx="40" cy="30" r="5" stroke="rgba(191,255,0,0.4)" stroke-width="1" fill="none"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-nome">Penisola Iberica</div>
+            <div class="card-desc">
+              Immersione totale nella cultura spagnola: convivenza con una
+              <strong>famiglia ospitante locale</strong>, abitudini quotidiane, gastronomia e
+              interazione diretta in lingua straniera per l'intera durata del soggiorno.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="neon-div"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     SEZIONE 3 — LUPUS IN TABULA (PYTHON)
+     ════════════════════════════════════════════════════════════ -->
+<section id="python">
+  <div class="inner">
+
+    <p class="etichetta">03 &mdash; Progetto Python</p>
+    <h2 class="titolo-sezione" id="py-t">
+      <span class="m-wrap"><span class="m-inner">Lupus in Tabula —</span></span>
+      <span class="m-wrap"><span class="m-inner verde">Sviluppo in Python.</span></span>
+    </h2>
+
+    <p class="col-corpo" style="max-width:760px;margin-top:1.4rem;font-size:.97rem;">
+      Trasposizione digitale del popolare gioco di ruolo <em>Lupus in Tabula</em>, sviluppata interamente
+      in <strong>Python</strong>. Il progetto unisce gestione della logica di gioco, stati dei giocatori
+      e un'<strong>interfaccia grafica moderna</strong> concepita con il supporto dell'intelligenza artificiale.
+    </p>
+
+    <!-- BLOCCO 1: DESCRIZIONE + CODICE -->
+    <div class="griglia-2" id="py-grid1">
+      <div>
+        <p class="col-etich">Panoramica Tecnica</p>
+        <h3 class="col-titolo">Architettura &amp; Funzionalità</h3>
+        <p class="col-corpo">
+          Il sistema gestisce l'intero ciclo di una partita: dall'<strong>assegnazione casuale dei ruoli</strong>
+          ai giocatori, alla fase notturna con le azioni dei Lupi, fino al voto collettivo diurno
+          e alla verifica della condizione di vittoria.<br><br>
+          L'architettura è modulare: ogni classe rappresenta un'entità del gioco
+          (<code style="color:var(--accent);font-family:var(--mono);font-size:.85em;">Giocatore</code>,
+          <code style="color:var(--accent);font-family:var(--mono);font-size:.85em;">GestionePartita</code>,
+          <code style="color:var(--accent);font-family:var(--mono);font-size:.85em;">InterfacciaGrafica</code>),
+          con separazione netta tra logica e presentazione.
+        </p>
+
+        <div class="badge-ai">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+          Interfaccia Grafica progettata con supporto di Gemini AI
+        </div>
+
+        <p class="col-corpo" style="margin-top:1.3rem;">
+          L'<strong>UI/UX</strong> è stata ideata con l'ausilio di <em>Gemini (Google AI)</em>:
+          gradienti dinamici, layout intuitivo e palette cromatica coerente rendono l'esperienza
+          visiva moderna e coinvolgente.
+        </p>
+
+        <div class="chips" style="margin-top:1.3rem;">
+          <span class="chip">Python 3</span>
+          <span class="chip">Tkinter / GUI</span>
+          <span class="chip">OOP</span>
+          <span class="chip">Game Logic</span>
+          <span class="chip">AI Design</span>
+        </div>
+      </div>
+
+      <!-- Finestra codice -->
+      <div>
+        <div class="finestra-codice">
+          <div class="barra-codice">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-v"></span>
+            <span class="nome-file">lupus_gioco.py</span>
+          </div>
+          <div class="corpo-codice">
+<span class="cc"># ── Lupus in Tabula — Logica Principale ──</span><br>
+<span class="ck">from</span> <span class="cf">enum</span> <span class="ck">import</span> Enum<br>
+<span class="ck">import</span> <span class="cf">random</span><br><br>
+<span class="ck">class</span> <span class="cm">Ruolo</span>(Enum):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cg">LUPO</span>     <span class="cc">=</span> <span class="cs">"Lupo"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cg">VILLAGER</span> <span class="cc">=</span> <span class="cs">"Villager"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cg">VEGGENTE</span> <span class="cc">=</span> <span class="cs">"Veggente"</span><br><br>
+<span class="ck">class</span> <span class="cm">Giocatore</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">def</span> <span class="cf">__init__</span>(<span class="cn">self</span>, nome: <span class="cf">str</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cn">self</span>.nome  = nome<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cn">self</span>.ruolo = <span class="cf">None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cn">self</span>.vivo  = <span class="cf">True</span><br><br>
+<span class="ck">class</span> <span class="cm">GestionePartita</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">def</span> <span class="cf">assegna_ruoli</span>(<span class="cn">self</span>, giocatori):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ruoli = <span class="cf">random</span>.sample([<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">Ruolo</span>.<span class="cg">LUPO</span>, <span class="cm">Ruolo</span>.<span class="cg">VEGGENTE</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">Ruolo</span>.<span class="cg">VILLAGER</span> <span class="cc">* len(giocatori)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;], k=<span class="cf">len</span>(giocatori))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ck">for</span> g, r <span class="ck">in</span> <span class="cf">zip</span>(giocatori, ruoli):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;g.ruolo = r
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCCO 2: RUOLI DEL GIOCO -->
+    <div style="margin-top:5rem;">
+      <p class="col-etich">Ruoli Implementati</p>
+      <h3 class="col-titolo">La Struttura del Gioco</h3>
+      <div class="griglia-3" id="py-ruoli" style="margin-top:2rem;">
+
+        <div class="card-ruolo">
+          <div class="ruolo-nome">Il Lupo</div>
+          <div class="ruolo-desc">
+            Ogni notte elimina segretamente un villager. Il suo obiettivo è sopravvivere
+            e portare i Lupi alla maggioranza numerica. Logica implementata con
+            selezione randomizzata e validazione dello stato del giocatore.
+          </div>
+          <span class="ruolo-tag tag-lupo">ANTAGONISTA</span>
+        </div>
+
+        <div class="card-ruolo">
+          <div class="ruolo-nome">Il Villager</div>
+          <div class="ruolo-desc">
+            Partecipa al voto diurno per eliminare i sospettati.
+            La sopravvivenza dipende dall'analisi collettiva e dalla deduzione.
+            Gestione dei voti implementata tramite dizionario Python.
+          </div>
+          <span class="ruolo-tag tag-vil">PROTAGONISTA</span>
+        </div>
+
+        <div class="card-ruolo">
+          <div class="ruolo-nome">Il Veggente</div>
+          <div class="ruolo-desc">
+            Ogni notte può rivelare l'identità di un giocatore.
+            Ruolo speciale con privilegi informativi: la sua logica
+            interroga direttamente l'oggetto <code style="font-size:.85em;color:var(--accent);">Giocatore.ruolo</code>.
+          </div>
+          <span class="ruolo-tag tag-spec">SPECIALE</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BLOCCO 3: UI AI -->
+    <div class="griglia-2" style="margin-top:5rem;" id="py-grid2">
+      <div>
+        <p class="col-etich">Interfaccia &amp; Design</p>
+        <h3 class="col-titolo">UI Progettata con Gemini AI</h3>
+        <p class="col-corpo">
+          L'interfaccia grafica è stata concepita con il supporto di <em>Gemini</em>,
+          il modello di intelligenza artificiale di Google. Il processo ha previsto
+          la generazione di mockup, la selezione di una palette cromatica a contrasto elevato
+          e la definizione di un layout intuitivo orientato all'esperienza utente.<br><br>
+          Il risultato: un'interfaccia con <strong>gradienti moderni</strong>,
+          pannelli chiari e transizioni fluide tra le fasi di gioco (notte/giorno/voto),
+          che rende il progetto non solo funzionale ma visivamente rifinito.
+        </p>
+      </div>
+      <div>
+        <!-- Mockup interfaccia in SVG -->
+        <div style="border:1px solid rgba(191,255,0,.18);border-radius:12px;overflow:hidden;background:#080808;">
+          <div style="background:#0d0d0d;padding:.6rem 1rem;border-bottom:1px solid rgba(191,255,0,.08);display:flex;align-items:center;gap:.4rem;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#ff5f57;display:inline-block;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#febc2e;display:inline-block;"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#2dca56;display:inline-block;"></span>
+            <span style="margin-left:auto;font-family:var(--mono);font-size:.55rem;color:rgba(245,245,245,.2);">lupus_ui.py — in esecuzione</span>
+          </div>
+          <svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+            <!-- sfondo gradiente -->
+            <defs>
+              <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#050505"/>
+                <stop offset="100%" stop-color="#0a0f05"/>
+              </linearGradient>
+            </defs>
+            <rect width="420" height="240" fill="url(#bg-grad)"/>
+            <!-- titolo -->
+            <text x="210" y="32" text-anchor="middle" fill="rgba(191,255,0,0.9)" font-family="monospace" font-size="13" font-weight="bold">LUPUS IN TABULA</text>
+            <line x1="60" y1="40" x2="360" y2="40" stroke="rgba(191,255,0,0.15)" stroke-width="1"/>
+            <!-- fase notte -->
+            <rect x="20" y="52" width="180" height="80" rx="6" fill="rgba(191,255,0,0.03)" stroke="rgba(191,255,0,0.2)" stroke-width="1"/>
+            <text x="110" y="72" text-anchor="middle" fill="rgba(191,255,0,0.7)" font-family="monospace" font-size="8">FASE NOTTE</text>
+            <circle cx="60" cy="100" r="14" fill="rgba(255,77,109,0.12)" stroke="rgba(255,77,109,0.4)" stroke-width="1"/>
+            <text x="60" y="104" text-anchor="middle" fill="rgba(255,77,109,0.8)" font-family="monospace" font-size="7">LUPO</text>
+            <circle cx="110" cy="100" r="14" fill="rgba(191,255,0,0.06)" stroke="rgba(191,255,0,0.3)" stroke-width="1"/>
+            <text x="110" y="104" text-anchor="middle" fill="rgba(191,255,0,0.7)" font-family="monospace" font-size="7">VIL.</text>
+            <circle cx="160" cy="100" r="14" fill="rgba(125,211,252,0.08)" stroke="rgba(125,211,252,0.3)" stroke-width="1"/>
+            <text x="160" y="104" text-anchor="middle" fill="rgba(125,211,252,0.7)" font-family="monospace" font-size="7">VEG.</text>
+            <text x="110" y="126" text-anchor="middle" fill="rgba(245,245,245,0.25)" font-family="monospace" font-size="7">Seleziona bersaglio...</text>
+            <!-- log -->
+            <rect x="220" y="52" width="180" height="80" rx="6" fill="rgba(191,255,0,0.02)" stroke="rgba(191,255,0,0.12)" stroke-width="1"/>
+            <text x="310" y="72" text-anchor="middle" fill="rgba(191,255,0,0.5)" font-family="monospace" font-size="8">LOG PARTITA</text>
+            <text x="232" y="90" fill="rgba(245,245,245,0.3)" font-family="monospace" font-size="7">&gt; Partita avviata — 6 giocatori</text>
+            <text x="232" y="104" fill="rgba(245,245,245,0.3)" font-family="monospace" font-size="7">&gt; Ruoli assegnati casualmente</text>
+            <text x="232" y="118" fill="rgba(191,255,0,0.45)" font-family="monospace" font-size="7">&gt; Notte 1 in corso...</text>
+            <!-- barra azioni -->
+            <rect x="20" y="150" width="380" height="36" rx="5" fill="rgba(191,255,0,0.04)" stroke="rgba(191,255,0,0.12)" stroke-width="1"/>
+            <text x="210" y="173" text-anchor="middle" fill="rgba(191,255,0,0.6)" font-family="monospace" font-size="8">[ ELIMINA ] &nbsp;&nbsp;&nbsp; [ RIVELA ] &nbsp;&nbsp;&nbsp; [ VOTA ] &nbsp;&nbsp;&nbsp; [ TERMINA NOTTE ]</text>
+            <!-- stato -->
+            <text x="210" y="215" text-anchor="middle" fill="rgba(245,245,245,0.2)" font-family="monospace" font-size="7">Lupi: 1 &nbsp;|&nbsp; Villager: 4 &nbsp;|&nbsp; Veggente: 1 &nbsp;|&nbsp; Stato: in gioco</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="neon-div"></div>
+
+<!-- ── FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-grande">CAPOLAVORO 2025/2026</div>
+  <div class="footer-piccolo" style="margin-top:.5rem;font-size:.75rem;color:rgba(245,245,245,.45);letter-spacing:.18em;">Luca Abinanti &nbsp;&mdash;&nbsp; Classe 2S INF1</div>
+  <div class="footer-piccolo">Sviluppo Software &nbsp;&#10022;&nbsp; PCTO Internazionale &nbsp;&#10022;&nbsp; A.S. 2025/2026</div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ════════════════════════════════════════════════════════════ -->
+<script>
+  // ── GSAP + ScrollTrigger ────────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Cursore personalizzato
+  const cursore = document.getElementById('cursore');
+  let cx = 0, cy = 0, tx = 0, ty = 0;
+  document.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; });
+  (function animaCursore() {
+    cx += (tx - cx) * 0.14;
+    cy += (ty - cy) * 0.14;
+    cursore.style.left = cx + 'px';
+    cursore.style.top  = cy + 'px';
+    requestAnimationFrame(animaCursore);
+  })();
+  document.querySelectorAll('a, button, .card-citta, .card-ruolo').forEach(el => {
+    el.addEventListener('mouseenter', () => cursore.classList.add('grande'));
+    el.addEventListener('mouseleave', () => cursore.classList.remove('grande'));
+  });
+
+  // ── CANVAS PARTICELLE ─────────────────────────────────────
+  const cnv = document.getElementById('canvas');
+  const ctx2 = cnv.getContext('2d');
+  let W, H, particelle = [], mX = 0, mY = 0;
+
+  function ridimensiona() {
+    W = cnv.width  = window.innerWidth;
+    H = cnv.height = window.innerHeight;
+  }
+  window.addEventListener('resize', ridimensiona);
+  ridimensiona();
+
+  for (let i = 0; i < 55; i++) {
+    particelle.push({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .4,
+      vy: (Math.random() - .5) * .4,
+      r: Math.random() * 1.5 + .4,
+      a: Math.random() * .4 + .05
+    });
+  }
+  document.addEventListener('mousemove', e => { mX = e.clientX; mY = e.clientY; });
+
+  (function animaParticelle() {
+    ctx2.clearRect(0, 0, W, H);
+    particelle.forEach(p => {
+      // leggera attrazione verso il mouse
+      p.vx += (mX / W - .5) * .004;
+      p.vy += (mY / H - .5) * .004;
+      p.vx *= .992; p.vy *= .992;
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx2.beginPath();
+      ctx2.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx2.fillStyle = `rgba(191,255,0,${p.a})`;
+      ctx2.fill();
+    });
+    // linee di connessione
+    for (let i = 0; i < particelle.length; i++) {
+      for (let j = i + 1; j < particelle.length; j++) {
+        const dx = particelle[i].x - particelle[j].x;
+        const dy = particelle[i].y - particelle[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 110) {
+          ctx2.beginPath();
+          ctx2.moveTo(particelle[i].x, particelle[i].y);
+          ctx2.lineTo(particelle[j].x, particelle[j].y);
+          ctx2.strokeStyle = `rgba(191,255,0,${(1 - dist / 110) * 0.06})`;
+          ctx2.lineWidth = .5;
+          ctx2.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animaParticelle);
+  })();
+
+  // ── ANIMAZIONE HERO ────────────────────────────────────────
+  const tl = gsap.timeline({ delay: .2 });
+  tl.from('.etichetta', { opacity: 0, y: 20, duration: .6, ease: 'power2.out' })
+    .from('.hero-titolo .m-inner', { y: '105%', opacity: 0, stagger: .12, duration: .9, ease: 'power3.out' }, '-=.3')
+    .from('#hp', { opacity: 0, y: 25, duration: .7, ease: 'power2.out' }, '-=.5')
+    .from('#hpill', { opacity: 0, scale: .92, duration: .5, ease: 'back.out(1.6)' }, '-=.3')
+    .from('.statistiche > div', { opacity: 0, y: 18, stagger: .08, duration: .5 }, '-=.2');
+
+  // ── CONTATORI ANIMATI ──────────────────────────────────────
+  document.querySelectorAll('.contatore').forEach(el => {
+    const target = parseInt(el.dataset.t);
+    ScrollTrigger.create({
+      trigger: el, once: true,
+      onEnter: () => {
+        gsap.to({ val: 0 }, {
+          val: target, duration: 1.8, ease: 'power2.out',
+          onUpdate() { el.textContent = Math.round(this.targets()[0].val); }
+        });
+      }
+    });
+  });
+
+  // ── SEZIONE SIVIGLIA — text reveal ────────────────────────
+  gsap.from('#siv-t .m-inner', {
+    scrollTrigger: { trigger: '#siviglia', start: 'top 72%' },
+    y: '100%', opacity: 0, stagger: .12, duration: .85, ease: 'power3.out'
+  });
+  gsap.from('#siv-grid1 > div', {
+    scrollTrigger: { trigger: '#siv-grid1', start: 'top 78%' },
+    opacity: 0, y: 35, stagger: .15, duration: .8, ease: 'power2.out'
+  });
+  gsap.from('#siv-grid2 > div', {
+    scrollTrigger: { trigger: '#siv-grid2', start: 'top 78%' },
+    opacity: 0, y: 35, stagger: .15, duration: .8, ease: 'power2.out'
+  });
+  gsap.from('#siv-citta > .card-citta', {
+    scrollTrigger: { trigger: '#siv-citta', start: 'top 80%' },
+    opacity: 0, y: 30, stagger: .12, duration: .7, ease: 'power2.out'
+  });
+
+  // ── BARRE PROGRESSO ────────────────────────────────────────
+  document.querySelectorAll('.barra-fill').forEach(fill => {
+    ScrollTrigger.create({
+      trigger: fill, start: 'top 88%', once: true,
+      onEnter: () => { fill.style.transform = `scaleX(${fill.dataset.w})`; }
+    });
+  });
+
+  // ── SEZIONE PYTHON — text reveal ──────────────────────────
+  gsap.from('#py-t .m-inner', {
+    scrollTrigger: { trigger: '#python', start: 'top 72%' },
+    y: '100%', opacity: 0, stagger: .12, duration: .85, ease: 'power3.out'
+  });
+  gsap.from('#py-grid1 > div', {
+    scrollTrigger: { trigger: '#py-grid1', start: 'top 78%' },
+    opacity: 0, y: 35, stagger: .15, duration: .8, ease: 'power2.out'
+  });
+  gsap.from('#py-ruoli > .card-ruolo', {
+    scrollTrigger: { trigger: '#py-ruoli', start: 'top 80%' },
+    opacity: 0, y: 28, stagger: .1, duration: .7, ease: 'power2.out'
+  });
+  gsap.from('#py-grid2 > div', {
+    scrollTrigger: { trigger: '#py-grid2', start: 'top 78%' },
+    opacity: 0, y: 35, stagger: .15, duration: .8, ease: 'power2.out'
+  });
+
+  // ── NAVIGAZIONE ATTIVA ────────────────────────────────────
+  const sezioni = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('attivo'));
+        const link = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if (link) link.classList.add('attivo');
+      }
+    });
+  }, { threshold: .4 });
+  sezioni.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>
